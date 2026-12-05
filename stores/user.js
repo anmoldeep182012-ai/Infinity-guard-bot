@@ -1,5 +1,8 @@
 'use strict';
 
+const path = require('path');
+const dataDir = path.resolve(process.env.DATA_DIR || './data');
+
 /**
  * @typedef { { id: number } | { username: string } } UserQuery
  * @exports UserQuery
@@ -15,7 +18,7 @@ const R = require('ramda');
 
 const User = Datastore.create({
 	autoload: true,
-	filename: 'data/User.db',
+	filename: path.join(dataDir, 'User.db'),
 	timestampData: true,
 });
 
