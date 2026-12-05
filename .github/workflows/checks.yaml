@@ -3,16 +3,21 @@ on:
   push:
     branches:
       - develop
+      - infinity-branding
   pull_request:
     branches:
       - develop
+      - infinity-branding
 
 jobs:
-  release:
+  checks:
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22.23.4
+          cache: npm
       - run: npm ci
       - name: Lint
         run: npm run -s lint
