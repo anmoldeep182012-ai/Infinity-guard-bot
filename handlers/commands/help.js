@@ -1,33 +1,27 @@
 'use strict';
+
 const { Markup } = require('telegraf');
 const { homepage } = require('../../package.json');
 
-const message = `\
-Hey there!
+const message = `\\
+Hello. I'm <b>Infinity Guard</b>.
 
-I'm an <b>administration</b> bot that helps you to keep \
-your <b>groups</b> safe from <b>spammers.</b>
+I help group admins keep their communities organised and protected with moderation tools, anti-spam checks and network-wide administration.
 
-Send /commands to get the list of available commands.
+Use /commands to explore what I can do.
 
-If you want to use me for your groups, \
-note that I'm more useful on a network of groups and \
-you also need to <b>setup a new bot.</b>
-
-So if you don't wish to self-host, @MissRose_bot \
-might be a better choice for you.
+Add me to your group as an administrator and grant the permissions needed for moderation.
 `;
 
 /** @param { import('../../typings/context').ExtendedContext } ctx */
-const helpHandler = (ctx) => {
-	if (ctx.chat.type !== 'private') return null;
-
-	return ctx.replyWithHTML(
-		message,
-		Markup.inlineKeyboard([
-			Markup.button.url('🛠 Setup a New Bot', homepage),
-		]),
-	);
+const helpHandler = ctx => {
+  if (ctx.chat.type !== 'private') return null;
+  return ctx.replyWithHTML(
+    message,
+    Markup.inlineKeyboard([
+      Markup.button.url('∞ Infinity Guard source', homepage),
+    ]),
+  );
 };
 
 module.exports = helpHandler;
