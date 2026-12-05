@@ -34,7 +34,7 @@ const isWarnNotExpired = date =>
 const stringOrNumber = x => ['string', 'number'].includes(typeof x);
 const masters = [].concat(config.master);
 
-if (!masters.every(x => stringOrNumber(x) && /^@?\\w+$/.test(String(x)))) {
+if (!masters.every(x => stringOrNumber(x) && /^@?\w+$/.test(String(x)))) {
   throw new Error('Invalid value for `master` in config file: ' + config.master);
 }
 
