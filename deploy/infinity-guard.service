@@ -1,0 +1,20 @@
+[Unit]
+Description=Infinity Guard Telegram Bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/opt/infinity-guard
+Environment=NODE_ENV=production
+EnvironmentFile=/etc/infinity-guard.env
+ExecStart=/usr/bin/node /opt/infinity-guard/index.js
+Restart=always
+RestartSec=5
+KillSignal=SIGINT
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target
