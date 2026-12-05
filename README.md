@@ -4,7 +4,7 @@
   <p align="center">Group protection. Network-wide moderation. One guard.</p>
 </p>
 
-Infinity Guard is a Telegram administration and moderation bot for protecting and managing groups. It is based on The Guard Bot by TheDevs Network and retains its plugin-oriented architecture.
+Infinity Guard (@InfinityXguardBot) is a Telegram administration and moderation bot for protecting and managing groups. It is based on The Guard Bot by TheDevs Network and retains its plugin-oriented architecture.
 
 ## Features
 
