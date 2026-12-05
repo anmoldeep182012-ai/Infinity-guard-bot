@@ -4,7 +4,7 @@
   "description": "Infinity Guard is a Telegram moderation bot for managing and protecting group communities.",
   "main": "index.js",
   "scripts": {
-    "postversion": "git push --atomic --follow-tags origin develop develop:master",
+    "postversion": "git push --follow-tags origin HEAD",
     "start": "node index",
     "lint": "eslint --ext .ts --ext .js .",
     "typecheck": "tsc --noEmit"
