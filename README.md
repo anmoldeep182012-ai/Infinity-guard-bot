@@ -1,97 +1,74 @@
 <p align="center">
-  <img src="assets/logo.png" width="180" height="180">
-  <h1 align="center">The Guard Bot</h1>
+  <img src="assets/infinity.svg" width="160" height="160" alt="Infinity Guard logo">
+  <h1 align="center">∞ Infinity Guard</h1>
+  <p align="center">Group protection. Network-wide moderation. One guard.</p>
 </p>
-The Guard is a Telegram bot made to help admins manage their groups.
 
-Initially created to moderate [The Devs Network](https://thedevs.network).
+Infinity Guard is a Telegram administration and moderation bot for protecting and managing groups. It is based on The Guard Bot by TheDevs Network and retains its plugin-oriented architecture.
 
-## Table of Contents
-* [Key Features](#key-features)
-* [Setup](#setup)
-* [Commands](#commands)
-* [Plugins](#plugins)
-* [Support](#support)
-* [License](#license)
+## Features
 
-## Key Features
-* Synchronized across multiple groups
-* Adding admins to the bot
-* Auto-remove and warn channels and groups ads
-* Kick bots added by users
-* Warn and ban users to control the group
-* Commands work with replying, mentioning and ID
-* Removes commands and temporary bot messages
-* Ability to create custom commands
-* Supports plugins
+- Manage a network of Telegram groups from one bot instance.
+- Promote and demote bot-level administrators.
+- Warn, un-warn, ban and unban users across managed groups.
+- Detect and moderate Telegram group/channel links and configured blacklisted domains.
+- Remove bots added by non-admin members.
+- Report messages to moderators.
+- Create custom commands.
+- Synchronise moderation status across managed groups.
+- Configure moderation logs, presence logs and report destinations.
+- Extend functionality through plugins.
 
-Overall, keeps the groups clean and healthy to use.
+## Requirements
 
-## Setup
-You need [Node.js](https://nodejs.org/) (>= 22) to run this bot. Older versions may work, but are not supported.
+- Node.js 22.23.4 or newer.
+- A Telegram bot token from [@BotFather](https://t.me/BotFather).
+- The bot must be an administrator in each managed group with the permissions required for moderation.
 
-1. Create a bot via [@BotFather](https://t.me/BotFather) and grab a **token**.
-2. Clone this repository or [download zip](https://github.com/TheDevs-Network/the-guard-bot/archive/master.zip).
-3. Install the locked dependencies via `npm ci`.
-4. Copy `example.config.js` to `config.js` and edit it.
-5. Start the bot via `npm start`.
+## Local setup
 
-### Setup with Docker
-You need to have [docker](https://docs.docker.com/engine/installation/linux/docker-ce/ubuntu/#install-from-a-package) installed on your machine.
+1. Clone this repository.
+2. Install dependencies: `npm ci`.
+3. Copy `example.config.js` to `config.js` if you want file-based configuration.
+4. Set the bot token in `config.js` or the `BOT_TOKEN` environment variable.
+5. Set the owner ID to `8827369083` in config or `OWNER_ID`.
+6. Start the bot: `npm start`.
 
-1. Create a bot via [@BotFather](https://t.me/BotFather) and grab a **token**.
-2. Clone this repository or [download zip](https://github.com/TheDevs-Network/the-guard-bot/archive/master.zip).
-3. Copy `example.config.js` to `config.js` and edit it.
-4. Run `docker build -t the_guard_bot .` to build image.
-5. Run `docker run -v $(pwd)/data:/app/data --rm -itd the_guard_bot` to start the bot.
+Environment variables take precedence over the values in `config.js`:
 
-Now you can add the bot as **administrator** to your groups.
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `BOT_TOKEN` | Yes | Telegram Bot API token |
+| `OWNER_ID` | Yes | Numeric Telegram ID of the bot owner |
+| `DATA_DIR` | No | Directory for NeDB database files; defaults to `./data` |
+
+Never commit bot tokens or private configuration files.
+
+## Render deployment
+
+This repository includes a `render.yaml` Blueprint for a **Background Worker**. A Telegram bot using long polling does not need a public HTTP endpoint, so a worker is the appropriate Render service type.
+
+1. Push or merge the deployment branch to the branch you want Render to deploy.
+2. In Render, create a new Blueprint and connect this repository.
+3. Set the `BOT_TOKEN` secret when prompted.
+4. Keep `OWNER_ID=8827369083` and `DATA_DIR=/var/data`.
+5. Deploy the Background Worker.
+
+The Blueprint requests a 1 GB persistent disk mounted at `/var/data`. The bot stores its NeDB databases there. Render's persistent disks and Background Workers require a paid service plan; without persistent storage, local database files can be lost when the service is replaced.
+
+Build command: `npm ci`  
+Start command: `npm start`
 
 ## Commands
-Command                 | Role       | Available at | Description
------------------------ | ---------- | ------------ | -----------------
-`/admin`                | _Master_   | _Everywhere_ | Makes the user admin in the bot and groups.
-`/unadmin`              | _Master_   | _Everywhere_ | Demotes the user from admin list.
-`/leave <name\|id>`     | _Master_   | _Everywhere_ | Make the bot to leave the group cleanly.
-`/hidegroup`            | _Master_   | _Groups_     | Revoke invite link and hide the group from `/groups` list.
-`/showgroup`            | _Master_   | _Groups_     | Make the group accessible via `/groups` list.
-`/del [reason]`         | _Admin_    | _Everywhere_ | Deletes replied-to message.
-`/warn <reason>`        | _Admin_    | _Groups_     | Warns the user.
-`/unwarn`               | _Admin_    | _Everywhere_ | Removes the last warn from the user.
-`/nowarns`              | _Admin_    | _Everywhere_ | Clears warns for the user.
-`/permit`               | _Admin_    | _Everywhere_ | Permits the user to advertise once, within 24 hours.
-`/ban <reason>`         | _Admin_    | _Groups_     | Bans the user from groups.
-`/unban`                | _Admin_    | _Everywhere_ | Removes the user from ban list.
-`/user`                 | _Admin_    | _Everywhere_ | Shows the status of the user.
-`/addcommand <name>`    | _Admin_    | _In-Bot_     | Create a custom command.
-`/removecommand <name>` | _Admin_    | _In-Bot_     | Remove a custom command.
-`/staff`                | _Everyone_ | _Everywhere_ | Shows a list of admins.
-`/link`                 | _Everyone_ | _Everywhere_ | Shows the current group's link.
-`/groups`               | _Everyone_ | _Everywhere_ | Shows a list of groups which the bot is admin in.
-`/report [reason]`      | _Everyone_ | _Groups_     | Reports the replied-to message to admins, reason is optional. Also can be prepended by `@` or `!` instead, and it is aliased by `admin` and `admins`.
-`/commands`             | _Everyone_ | _In-Bot_     | Shows a list of available commands.
-`/help` \| `/start`     | _Everyone_ | _In-Bot_     | How to use the bot.
 
-All commands and actions are synchronized across all of the groups managed by the owner and they work with **replying**, **mentioning** or **ID** of a user.
+Use `/help` and `/commands` in the bot to see the available commands and their permissions. The bot supports master, admin and regular-user command levels.
 
-If used by reply, `/ban` and `/warn` would remove the replied-to message.
+## Configuration
 
-## Plugins
+Moderation behaviour, warning thresholds, link allowlists/blocklists, log chats, deletion timers and plugins are configured in `example.config.js`. Keep the actual bot token private.
 
-The guard is extensible in form of plugins where custom features and commands can be easily added to it.
+## Source and license
 
-See the [Plugins page on the Wiki](https://github.com/thedevs-network/the-guard-bot/wiki/Plugins) for more information and the [the-guard-bot-plugins](https://github.com/thedevs-network/the-guard-bot-plugins) repository for example plugins.
+Infinity Guard is distributed under the GNU Affero General Public License v3.0 (AGPL-3.0). It is based on [The Guard Bot by TheDevs Network](https://github.com/TheDevs-Network/the-guard-bot). The original license and attribution are retained.
 
-## Support
-
-If you need help with using the Bot or setting it up, join our [Support Chat](https://t.me/theguardsupport).
-
-[**Roadmap**](https://github.com/TheDevs-Network/the-guard-bot/projects/1)
-
-## License
-
-> Important Note: Under the AGPL-3.0 license, if you're running your own instance, you should add a link to the source [(this repository)](https://github.com/TheDevs-Network/the-guard-bot) in your bot's bio. If you're modifying this source and making your own bot, you should link to the source of your own version of the bot according to the AGPL-3.0 license. Check [LICENSE](LICENSE) for more info.
-
----
-
-`The Guard` icon is from [Entypo+](http://entypo.com/) by Daniel Bruce.
+If you run a modified instance, make the corresponding source available as required by AGPL-3.0 and link to this repository from the bot's public profile/bio.
