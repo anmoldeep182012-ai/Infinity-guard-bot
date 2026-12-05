@@ -1,0 +1,19 @@
+services:
+  - type: worker
+    name: infinity-guard
+    runtime: node
+    plan: starter
+    buildCommand: npm ci
+    startCommand: npm start
+    autoDeploy: true
+    envVars:
+      - key: BOT_TOKEN
+        sync: false
+      - key: OWNER_ID
+        value: "8827369083"
+      - key: DATA_DIR
+        value: /var/data
+    disk:
+      name: infinity-guard-data
+      mountPath: /var/data
+      sizeGB: 1
