@@ -1,11 +1,14 @@
 'use strict';
 
+const path = require('path');
+const dataDir = path.resolve(process.env.DATA_DIR || './data');
+
 const Datastore = require('nedb-promises');
 const { logFatalError } = require('../utils/log');
 
 const Command = Datastore.create({
 	autoload: true,
-	filename: 'data/Command.db',
+	filename: path.join(dataDir, 'Command.db'),
 });
 
 Command.ensureIndex({
