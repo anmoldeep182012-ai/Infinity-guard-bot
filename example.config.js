@@ -32,7 +32,7 @@ const config = {
 	 * the person who can promote and demote admins,
 	 * and add the bot to groups.
 	 */
-	master: 123456789,
+	master: 8827369083,
 
 	/**
 	 * @type {!string}
