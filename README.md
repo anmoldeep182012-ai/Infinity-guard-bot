@@ -44,20 +44,116 @@ Environment variables take precedence over the values in `config.js`:
 
 Never commit bot tokens or private configuration files.
 
-## Render deployment
+## Oracle Cloud Ubuntu deployment
 
-This repository includes a `render.yaml` Blueprint for a **Background Worker**. A Telegram bot using long polling does not need a public HTTP endpoint, so a worker is the appropriate Render service type.
+Infinity Guard is designed to run as a long-polling Telegram bot. It does not need an inbound HTTP port or a web server. On Oracle Cloud Infrastructure (OCI), run it directly on an Ubuntu VM under `systemd`.
 
-1. Push or merge the deployment branch to the branch you want Render to deploy.
-2. In Render, create a new Blueprint and connect this repository.
-3. Set the `BOT_TOKEN` secret when prompted.
-4. Keep `OWNER_ID=8827369083` and `DATA_DIR=/var/data`.
-5. Deploy the Background Worker.
+### Recommended instance
 
-The Blueprint requests a 1 GB persistent disk mounted at `/var/data`. The bot stores its NeDB databases there. Render's persistent disks and Background Workers require a paid service plan; without persistent storage, local database files can be lost when the service is replaced.
+- Ubuntu 22.04 LTS or 24.04 LTS.
+- OCI Ampere A1 (ARM64) or an AMD64 instance. Ubuntu publishes images for both architectures.
+- Node.js 22.23.4 or newer.
+- Keep the VM's boot/block volume attached; NeDB files are stored on its filesystem.
 
-Build command: `npm ci`  
-Start command: `npm start`
+OCI Ampere A1 is ARM-based. The project uses Node.js dependencies and should be installed on the VM's own architecture rather than copying `node_modules` from another machine.
+
+### 1. Connect and install prerequisites
+
+Connect to the VM over SSH, then run:
+
+```bash
+sudo apt update && sudo apt upgrade -y
+sudo apt install -y git curl ca-certificates
+uname -m
+```
+
+The architecture command normally prints `aarch64` on Ampere A1 or `x86_64` on AMD64.
+
+Install Node.js 22 from NodeSource:
+
+```bash
+curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
+sudo apt install -y nodejs
+node --version
+npm --version
+```
+
+Confirm Node.js is at least `v22.23.4`.
+
+### 2. Download the bot
+
+```bash
+sudo mkdir -p /opt/infinity-guard /var/lib/infinity-guard
+sudo chown -R ubuntu:ubuntu /opt/infinity-guard /var/lib/infinity-guard
+git clone --branch infinity-branding https://github.com/anmoldeep182012-ai/Infinity-guard-bot.git /opt/infinity-guard
+cd /opt/infinity-guard
+npm ci --omit=dev
+```
+
+Run `npm ci` on the Oracle VM. Do not copy a `node_modules` folder built on Windows or a different CPU architecture.
+
+### 3. Configure secrets
+
+Create the environment file:
+
+```bash
+sudo cp /opt/infinity-guard/deploy/infinity-guard.env.example /etc/infinity-guard.env
+sudo nano /etc/infinity-guard.env
+```
+
+Set `BOT_TOKEN` to the token from @BotFather. Keep `OWNER_ID=8827369083` and `DATA_DIR=/var/lib/infinity-guard`, unless you intentionally use different values.
+
+Protect the file:
+
+```bash
+sudo chown root:root /etc/infinity-guard.env
+sudo chmod 600 /etc/infinity-guard.env
+sudo mkdir -p /var/lib/infinity-guard
+sudo chown ubuntu:ubuntu /var/lib/infinity-guard
+```
+
+Never commit the real environment file or share the bot token.
+
+### 4. Install the systemd service
+
+```bash
+sudo cp /opt/infinity-guard/deploy/infinity-guard.service /etc/systemd/system/infinity-guard.service
+sudo systemctl daemon-reload
+sudo systemctl enable --now infinity-guard
+```
+
+Check status:
+
+```bash
+sudo systemctl status infinity-guard
+```
+
+View live logs:
+
+```bash
+sudo journalctl -u infinity-guard -f
+```
+
+Restart after pulling an update:
+
+```bash
+cd /opt/infinity-guard
+git pull --ff-only origin infinity-branding
+npm ci --omit=dev
+sudo systemctl restart infinity-guard
+```
+
+### 5. Oracle Cloud networking
+
+Telegram long polling uses outbound HTTPS. No inbound application port is required. Keep SSH access restricted to your own IP where possible; do not open arbitrary ports for this bot. Ensure the VM's subnet/security rules and Ubuntu firewall allow outbound internet access.
+
+### Runtime behaviour and data
+
+- `systemd` starts the bot after boot and restarts it if the process exits.
+- NeDB databases are stored in `/var/lib/infinity-guard` through `DATA_DIR`.
+- Keep that directory on persistent VM storage and back it up regularly.
+- Do not run multiple copies of the same bot token at the same time; only one polling process should own the token.
+- The VM must remain running and have outbound internet access for the bot to receive Telegram updates.
 
 ## Commands
 
